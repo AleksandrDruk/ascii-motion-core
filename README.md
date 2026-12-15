@@ -1,27 +1,26 @@
 # ASCII Motion Core
 
-Привет! Я [Александр](https://github.com/AleksandrDruk) 👋
+**English** · [Русский](README.ru.md)
 
-Мне нравится, когда сначала видишь рябь на воде, а потом приглядываешься и замечаешь, что вся вода собрана из точек, букв и тильд `~`.
+Turn images and videos into animated ASCII art in the browser. ASCII Motion Core is a WebGL 2 engine you can use with your own UI. Choose a character set, keep the original colors, and paint masks to control where effects appear.
 
-Для таких экспериментов я разработал **ASCII Motion** — редактор, который превращает фото и видео в анимацию из символов.
+## Build
 
-Здесь лежит его движок без интерфейса. Он работает прямо в браузере на WebGL 2. Можно сохранить цвета фотографии, собрать свой алфавит или кистью добавить ветер только там, где растёт трава.
-
-## Давай попробуем
-
-Понадобятся Node.js 24 или новее и npm. В папке проекта выполни две команды.
+Run these commands from the project root with Node.js 24+ and npm.
 
 ```sh
 npm ci
 npm run build
 ```
 
-После сборки появится файл `dist/ascii-motion.js`. Положи его рядом с JavaScript-модулем своего приложения.
+Copy `dist/ascii-motion.js` next to your app’s JavaScript module.
 
-## Добавим волну 🌊
+## Animate an image
 
-Возьми любимую фотографию. Передай в `animateImage(canvas, file)` свободный элемент `canvas` и фотографию в виде объекта `File`. По изображению из символов пройдёт лёгкая волна.
+The example converts a photo into a grid 100 characters wide and adds a wave. Call `animateImage(canvas, file)` with an unused `canvas` element and an image `File`.
+
+<details>
+<summary>Show the JavaScript example</summary>
 
 ```js
 import { prepare, timeline } from './ascii-motion.js'
@@ -54,26 +53,20 @@ export async function animateImage(canvas, file) {
 }
 ```
 
-Попробуй уменьшить `strength` с `0.6` до `0.2`, чтобы волна стала едва заметной.
+</details>
 
-Сохрани результат вызова в `const stop = await animateImage(canvas, file)`. Когда закончишь, вызови `stop()`, чтобы остановить анимацию и освободить ресурсы.
+Use `const stop = await animateImage(canvas, file)` to start. Call `stop()` to release resources.
 
-## Что ещё можно сделать
+## Controls
 
-| Метод | Назначение |
+| Task | API |
 | --- | --- |
-| `scene.draw(seconds)` | Рисует кадр для заданного времени в секундах. |
-| `scene.configure({ palette: 'mono' })` | Переключает палитру. Для возврата к цвету передайте `'original'`. |
-| `scene.brush(stroke)` | Меняет маску эффекта. Координаты и радиус по умолчанию заданы в пикселях исходника. |
-| `clock.pause()`, `clock.seek(2)`, `clock.play()` | Ставит анимацию на паузу, переходит к нужной секунде и продолжает воспроизведение. |
-| `decode(file, signal)`, `release(source)` | Загружает изображение или видео и освобождает источник. Для видео запустите воспроизведение через `source.play()`. |
+| Render a frame at 2 seconds | `scene.draw(2)` |
+| Switch to monochrome | `scene.configure({ palette: 'mono' })` |
+| Paint an effect mask | `scene.brush(stroke)` |
+| Control playback | `clock.pause()`, `clock.seek(2)`, `clock.play()` |
+| Load and release media | `decode(file, signal)`, `release(source)` |
 
-Хочешь, чтобы ветер шевелил только траву? Задай `mask: 'media'`, включи `effects: ['wind']` и закрась нужный участок через `scene.brush()` с параметром `effect: 'wind'`.
+For video, call `source.play()` after decoding. See [scene settings](src/engine.ts) and [brush parameters](src/mask.ts).
 
-Все настройки сцены есть в [engine.ts](src/engine.ts), а параметры кисти — в [mask.ts](src/mask.ts).
-
-## Если хочется автоматической разметки
-
-Для примера с волной модели не нужны. Если хочешь автоматически выделять области изображения, запусти [buildVision()](build-vision.mjs) отдельно в Node.js. Эта функция скачает модели через `curl`, проверит контрольные суммы и вернёт код воркера. Передай его в `analyzer(code)` в браузере. Используй только доверенный код воркера.
-
-Веса моделей в репозиторий не входят.
+**Optional image analysis.** Run [buildVision()](build-vision.mjs) in Node.js to download and verify the models using `curl`. Pass the returned worker code to `analyzer(code)` in the browser. Only use trusted worker code. Basic rendering needs no models.
